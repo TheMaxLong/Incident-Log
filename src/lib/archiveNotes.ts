@@ -1,6 +1,6 @@
 import type { Incident, Session } from "../types";
 import { getSessions, getIncidents } from "./store";
-import { hubOrigin, seedHubOrigin } from "./hubAddress";
+import { hubOrigin } from "./hubAddress";
 
 /**
  * Harvest Archive notes (2026-10-16).
@@ -16,15 +16,9 @@ import { hubOrigin, seedHubOrigin } from "./hubAddress";
  * next time the app opens or comes back to the front (see retryUnsent).
  */
 
-/** The Harvest Archive page; its notes door sits in the same folder. Fixed on purpose:
- *  no other setting in the app can move where the notes go. */
-export const HARVEST_ARCHIVE_URL = "https://anderson-hub.tailf0f27a.ts.net/observatory/harvest-archive-v2.html";
-
-/** Step 1 of 2 (2026-12-01): copy the hub address into this device's storage, so the next
- *  version can drop it from the public code. Runs once at start; never overwrites. */
-export function seedHub(): void {
-  seedHubOrigin(HARVEST_ARCHIVE_URL);
-}
+/* Where the notes go: the hub address saved on this device (see hubAddress.ts), notes door
+ * at /observatory/incident-notes/submit. Fixed on purpose: no setting, link or typed value in
+ * the app can move where the notes go. The address is never in this public code (2026-12-01). */
 const UNSENT_KEY = "harvest_archive_unsent_v1";
 
 export interface ArchiveSendResult {
