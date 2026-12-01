@@ -459,7 +459,7 @@ Expected: `{"ok": true, ...}` for the TS_IP request. Connection refused / timeou
 
 ```bash
 TOKEN=$(cat ~/.config/hark/drift-token)
-ssh pixel10 "curl -s -H 'Authorization: Bearer $TOKEN' http://maxs-macbook-air-1.tailf0f27a.ts.net:9090/health"
+ssh pixel10 "curl -s -H 'Authorization: Bearer $TOKEN' http://<hub>.<tailnet>.ts.net:9090/health"
 ```
 
 Expected: `{"ok": true, "model": "small.en"}`
@@ -981,7 +981,7 @@ DEAD="$QUEUE/dead"
 LOG="$QUEUE/uploader.log"
 TOKEN=$(cat "$DRIFT_TOKEN_FILE")
 
-MAC_URL="http://maxs-macbook-air-1.tailf0f27a.ts.net:${MAC_PORT}"
+MAC_URL="http://<hub>.<tailnet>.ts.net:${MAC_PORT}"
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"

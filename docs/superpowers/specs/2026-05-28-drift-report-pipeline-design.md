@@ -85,8 +85,8 @@ Key property: the upload loop is **decoupled from recording**. Recording always 
 - Two triggers: (a) spawned at end of each widget tap, (b) `termux-job-scheduler` every 15 min to catch stragglers
 - Scan `~/drift-queue/*.m4a` for unsent files (no `.sent` companion)
 - For each:
-  1. Health-check Mac: `curl -m 2 http://maxs-macbook-air-1.tailf0f27a.ts.net:9090/health` — abort if unreachable
-  2. POST audio to Mac: `curl -X POST -H "Authorization: Bearer $TOKEN" -F audio=@<file>.m4a -F metadata=@<file>.json http://maxs-macbook-air-1.tailf0f27a.ts.net:9090/transcribe`
+  1. Health-check Mac: `curl -m 2 http://<hub>.<tailnet>.ts.net:9090/health` — abort if unreachable
+  2. POST audio to Mac: `curl -X POST -H "Authorization: Bearer $TOKEN" -F audio=@<file>.m4a -F metadata=@<file>.json http://<hub>.<tailnet>.ts.net:9090/transcribe`
   3. On 200: receive transcript JSON, push ntfy notification with deep link, rename file to `.sent`
   4. On 5xx/timeout: leave in queue, increment retry counter in `.attempts` sidecar file
   5. On 3+ failures: move to `~/drift-queue/dead/`, fire ntfy "Transcription failed" alert
@@ -187,7 +187,7 @@ Key property: the upload loop is **decoupled from recording**. Recording always 
 |-----|----------|---------|
 | `DRIFT_TOKEN` | `~/.config/hark/drift-token` (phone) + `~/.config/hark/drift-token` (Mac) | Bearer auth between phone and Mac server |
 | `NTFY_TOPIC` | `~/bin/drift-config.sh` | Dedicated ntfy topic for Drift-ready pushes |
-| `MAC_HOST` | `~/bin/drift-config.sh` | `maxs-macbook-air-1.tailf0f27a.ts.net` |
+| `MAC_HOST` | `~/bin/drift-config.sh` | `<hub>.<tailnet>.ts.net` |
 | `MAC_PORT` | `~/bin/drift-config.sh` | `9090` |
 | `INCIDENT_LOG_URL` | `~/bin/drift-config.sh` | `https://themaxlong.github.io/Incident-Log/` |
 
@@ -261,7 +261,7 @@ Key property: the upload loop is **decoupled from recording**. Recording always 
 
 1. **Mac whisper server**
    - From Mac itself: `curl -F audio=@test.m4a -H "Authorization: Bearer $TOKEN" http://localhost:9090/transcribe`
-   - From tailnet: same against `maxs-macbook-air-1.tailf0f27a.ts.net:9090`
+   - From tailnet: same against `<hub>.<tailnet>.ts.net:9090`
    - Verify known phrase transcribes correctly with punctuation
    - Verify 401 with wrong token
    - Verify 200 on `/health`
