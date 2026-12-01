@@ -1,5 +1,6 @@
 import type { Incident, Session } from "../types";
 import { getSessions, getIncidents } from "./store";
+import { hubOrigin, seedHubOrigin } from "./hubAddress";
 
 /**
  * Harvest Archive notes (2026-10-16).
@@ -18,7 +19,12 @@ import { getSessions, getIncidents } from "./store";
 /** The Harvest Archive page; its notes door sits in the same folder. Fixed on purpose:
  *  no other setting in the app can move where the notes go. */
 export const HARVEST_ARCHIVE_URL = "https://anderson-hub.tailf0f27a.ts.net/observatory/harvest-archive-v2.html";
-const SUBMIT_URL = new URL("incident-notes/submit", HARVEST_ARCHIVE_URL).href;
+
+/** Step 1 of 2 (2026-12-01): copy the hub address into this device's storage, so the next
+ *  version can drop it from the public code. Runs once at start; never overwrites. */
+export function seedHub(): void {
+  seedHubOrigin(HARVEST_ARCHIVE_URL);
+}
 const UNSENT_KEY = "harvest_archive_unsent_v1";
 
 export interface ArchiveSendResult {
@@ -48,11 +54,14 @@ async function localNetworkDenied(): Promise<boolean> {
 }
 
 export async function sendToHarvestArchive(session: Session, incidents: Incident[]): Promise<ArchiveSendResult> {
+  const hub = hubOrigin();
+  // No address on this device: the night is queued (markUnsent) and waits, like Tailscale off.
+  if (!hub) throw new ArchiveNotReached("Hub address not saved on this device");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   let res: Response;
   try {
-    res = await fetch(SUBMIT_URL, {
+    res = await fetch(`${hub}/observatory/incident-notes/submit`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), sessions: [session], incidents }),
