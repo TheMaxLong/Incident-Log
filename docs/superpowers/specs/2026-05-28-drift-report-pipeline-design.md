@@ -106,7 +106,7 @@ Key property: the upload loop is **decoupled from recording**. Recording always 
 
 **Behavior:**
 - Python `http.server`-based HTTP service on port 9090
-- Bound to Tailscale interface IP only (`100.65.146.120`, NOT `0.0.0.0`) — tailnet-only access
+- Bound to Tailscale interface IP only (`<tailnet-ip>`, NOT `0.0.0.0`) — tailnet-only access
 - Bearer token auth on every request (`Authorization: Bearer <token>`)
 - Endpoints:
   - `GET /health` → `200 {"ok": true, "model": "small.en"}`
