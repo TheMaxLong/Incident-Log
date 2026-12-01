@@ -4,6 +4,7 @@ import { getIncidents, saveIncident, removeIncident, updateSession } from "../li
 import { savePhoto, getPhotos, deletePhotos } from "../lib/db";
 import { generateReport, type CompileMode } from "../lib/report";
 import { sendToHarvestArchive, describeSend, markUnsent, clearUnsent, ArchiveNotReached } from "../lib/archiveNotes";
+import { hubOrigin } from "../lib/hubAddress";
 import {
   ensurePersistentStorage,
   getStorageEstimate,
@@ -27,8 +28,8 @@ const M = "'JetBrains Mono', 'Courier New', monospace";
 // a plain-HTTP endpoint (mixed content) — so the hub must be reached over
 // HTTPS too. Tailscale `serve` exposes the api over HTTPS on the hub's MagicDNS
 // name (port 443, no :3001). This is the Anderson hub — intentionally NOT the
-// hub-backup mirror.
-const DEFAULT_FLUXUUM_URL = "https://anderson-hub.tailf0f27a.ts.net";
+// hub-backup mirror. Its address comes from this device's storage, never from
+// this public code (lib/hubAddress.ts, 2026-12-01).
 
 type Building = "AB" | "EF" | "GH";
 
@@ -235,7 +236,7 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
     // the user set is preserved.
     const saved = localStorage.getItem("fluxuumApiUrl");
     if (!saved || /hub-backup|anderson-hub:3001|^http:\/\//i.test(saved)) {
-      return DEFAULT_FLUXUUM_URL;
+      return hubOrigin();
     }
     return saved;
   });
@@ -863,7 +864,7 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
                       type="url"
                       value={fluxuumUrl}
                       onChange={e => setFluxuumUrl(e.target.value)}
-                      placeholder={DEFAULT_FLUXUUM_URL}
+                      placeholder="https://your-hub.ts.net"
                       style={{ ...inputStyle, flex: "1", minWidth: "200px", fontSize: "11px" }}
                     />
                     <div style={{ display: "flex", gap: "4px" }}>

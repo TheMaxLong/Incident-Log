@@ -71,7 +71,7 @@ export DRIFT_TOKEN_FILE="\$HOME/.config/hark/drift-token"
 export NTFY_TOPIC="hark-drift-ready-$NTFY_SUFFIX"
 export NTFY_FAIL_TOPIC="hark-drift-fail-$NTFY_SUFFIX"
 export NTFY_BACKLOG_TOPIC="hark-drift-backlog-$NTFY_SUFFIX"
-export MAC_TAILSCALE_IP="100.65.146.120"
+export MAC_TAILSCALE_IP="<tailnet-ip>"
 export MAC_PORT="9090"
 export INCIDENT_LOG_URL="https://themaxlong.github.io/Incident-Log/"
 EOF
@@ -414,7 +414,7 @@ TS_IP=$(/Applications/Tailscale.app/Contents/MacOS/Tailscale ip -4 | head -1)
 echo "Tailscale IP: $TS_IP"
 ```
 
-Expected: Returns `100.65.146.120` (or whatever the current IP is — if different, this is the real value to use).
+Expected: Returns `<tailnet-ip>` (or whatever the current IP is — if different, this is the real value to use).
 
 - [ ] **Step 2: Create the launcher script**
 
@@ -552,7 +552,7 @@ Expected: New PID after restart, /health returns 200.
 tail -5 ~/Library/Logs/hark-whisper.log
 ```
 
-Expected: Output includes startup line "Hark Whisper server listening on 100.65.146.120:9090" (or current TS IP).
+Expected: Output includes startup line "Hark Whisper server listening on <tailnet-ip>:9090" (or current TS IP).
 
 - [ ] **Step 6: Commit (Mac-side files are not in a repo — skip)**
 
