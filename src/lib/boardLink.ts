@@ -57,13 +57,15 @@ const two = (n: number) => String(n).padStart(2, "0");
 /** A Board post as the form would have it. What the form has no place for is kept in the words. */
 export function toForm(p: BoardPost): BoardForm {
   const d = new Date(p.at);
-  const m = /^(AB|EF|GH)\d$/.exec(p.room);
+  // Veg and clone rooms have other names here. AB has no clone room in this form, so there the words say it.
+  const here = p.room === "AB Veg" ? "AB-V" : p.room.replace(/^(EF|GH) Veg ([12])$/, "$1-V$2").replace(/^(EF|GH) Clone$/, "$1-CLN");
+  const m = /^(AB|EF|GH)(\d|-V[12]?|-CLN)$/.exec(here);
   const [name, category] = WHAT[p.what] ?? WHAT.other;
   const place = m ? "" : [p.campus === "Queens" ? "Queens" : "", p.room].filter(Boolean).join(" ");
   return {
     date: `${two(d.getMonth() + 1)}/${two(d.getDate())}/${d.getFullYear()}`,
     time: `${two(d.getHours())}:${two(d.getMinutes())}`,
-    building: (m?.[1] ?? "") as BoardForm["building"], room: m ? p.room : "",
+    building: (m?.[1] ?? "") as BoardForm["building"], room: m ? here : "",
     category, otherText: category === "Other" ? "From the Board" : "",
     desc: `${place ? place + ": " : ""}${p.text || name}\n(Posted on the Board by ${p.by})`,
   };
