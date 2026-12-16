@@ -5,6 +5,8 @@ import { savePhoto, getPhotos, deletePhotos } from "../lib/db";
 import { generateReport, type CompileMode } from "../lib/report";
 import { sendToHarvestArchive, describeSend, markUnsent, clearUnsent, ArchiveNotReached } from "../lib/archiveNotes";
 import { hubOrigin } from "../lib/hubAddress";
+import BoardPanel from "../components/BoardPanel";
+import { fetchBoardPhoto, markUsed, sendToBoard, toForm, type BoardPost } from "../lib/boardLink";
 import {
   ensurePersistentStorage,
   getStorageEstimate,
@@ -176,6 +178,23 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
   const [priority, setPriority] = useState<Priority>("");
 
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  // ── The Board (2026-12-16): USE fills this form, LOG INCIDENT also sends the entry there ──
+  const [fromBoard, setFromBoard] = useState<string | null>(null);
+  const [boardTick, setBoardTick] = useState(0);
+  useEffect(() => { if (!desc.trim()) setFromBoard(null); }, [desc]);   // form cleared: the next entry is not that post
+  const useBoardPost = async (p: BoardPost) => {
+    const f = toForm(p);
+    setDate(f.date); setTime(f.time); setBuilding(f.building); setRoom(f.room);
+    setCategory(f.category); setOtherText(f.otherText); setDesc(f.desc);
+    setFromBoard(p.id);
+    try {
+      const photo = await fetchBoardPhoto(hubOrigin(), p);
+      if (photo) { const ready = await compress(photo); setPendingPhotos(prev => [...prev, ready]); }
+    } catch {
+      pushToast("warn", "Photo not copied", "The words are in the form. Add the photo by hand if you need it.");
+    }
+  };
 
   const sortIncidents = (list: Incident[]) =>
     [...list].sort((a, b) => {
@@ -463,6 +482,10 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
       };
 
       saveIncident(incident);
+      // Never waited for and never able to fail the save: the entry is already in the log.
+      if (fromBoard && !editingId) markUsed(fromBoard, incident.id);
+      setFromBoard(null);
+      void sendToBoard(hubOrigin(), incident, pendingPhotos[0]?.dataUrl || undefined).then(() => setBoardTick(t => t + 1), () => {});
 
       const updated = getIncidents(session.id);
       updateSession(session.id, { incidentCount: updated.length });
@@ -586,6 +609,8 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
             <span style={{ background: "#0f1117", border: "1px solid #1e293b", borderRadius: "4px", padding: "3px 9px", fontSize: "10px", color: "#64748b" }}>{session.shift}</span>
           )}
         </div>
+
+        <BoardPanel busy={isEditing || !!desc.trim() || pendingPhotos.length > 0} tick={boardTick} onUse={useBoardPost} />
 
         {/* FORM */}
         <div
