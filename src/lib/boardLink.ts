@@ -69,11 +69,14 @@ export function toForm(p: BoardPost): BoardForm {
   };
 }
 
+/** The Board answers on its own port of the same hub. */
+const board = (hub: string): string => `https://${new URL(hub).hostname}:8455`;
+
 async function ask(hub: string, path: string, init?: RequestInit): Promise<any> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const res = await fetch(`${hub}${path}`, { ...init, signal: ctrl.signal });
+    const res = await fetch(`${board(hub)}${path}`, { ...init, signal: ctrl.signal });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || `The Board answered ${res.status}`);
     return data;
@@ -88,7 +91,7 @@ export async function fetchBoard(hub: string): Promise<BoardPost[]> {
 
 export async function fetchBoardPhoto(hub: string, p: BoardPost): Promise<File | null> {
   if (!p.photo || !/^\/board-photos\/[0-9a-f]{8}\.jpg$/.test(p.photo)) return null;
-  const res = await fetch(`${hub}${p.photo}`);
+  const res = await fetch(`${board(hub)}${p.photo}`);
   if (!res.ok) throw new Error(`The photo answered ${res.status}`);
   return new File([await res.blob()], `board-${p.id}.jpg`, { type: "image/jpeg" });
 }
