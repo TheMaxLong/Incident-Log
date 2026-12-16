@@ -21,7 +21,7 @@ const OFF_KEY = "board_link_off_v1";
 
 export interface BoardPost {
   id: string; at: string; by: string; campus: string; room: string;
-  what: string; text: string; photo?: string;
+  what: string; text: string; photo?: string; also?: { what: string; text: string }[];
 }
 
 export interface BoardForm {
@@ -30,7 +30,7 @@ export interface BoardForm {
 }
 
 export const WHAT: Record<string, [string, string]> = {   // Board picture → [its name, the log's category]
-  hot: ["Too hot", "Environmental"], water: ["Water", "Irrigation"], feed: ["Feed", "Irrigation"],
+  hot: ["Too hot", "Environmental"], humid: ["Humidity", "Environmental"], water: ["Water", "Irrigation"], feed: ["Feed", "Irrigation"],
   lights: ["Lights", "Equipment Failure"], broken: ["Broken", "Equipment Failure"],
   plants: ["Plants", "Pest / IPM"], other: ["Other", "Other"],
 };
@@ -67,7 +67,7 @@ export function toForm(p: BoardPost): BoardForm {
     time: `${two(d.getHours())}:${two(d.getMinutes())}`,
     building: (m?.[1] ?? "") as BoardForm["building"], room: m ? here : "",
     category, otherText: category === "Other" ? "From the Board" : "",
-    desc: `${place ? place + ": " : ""}${p.text || name}\n(Posted on the Board by ${p.by})`,
+    desc: `${place ? place + ": " : ""}${p.text || name}${(p.also ?? []).map(a => `\n+ ${(WHAT[a.what] ?? WHAT.other)[0]}${a.text ? ": " + a.text : ""}`).join("")}\n(Posted on the Board by ${p.by})`,
   };
 }
 

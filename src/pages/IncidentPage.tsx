@@ -6,6 +6,7 @@ import { generateReport, type CompileMode } from "../lib/report";
 import { sendToHarvestArchive, describeSend, markUnsent, clearUnsent, ArchiveNotReached } from "../lib/archiveNotes";
 import { hubOrigin } from "../lib/hubAddress";
 import BoardPanel from "../components/BoardPanel";
+import SecondProblem from "../components/SecondProblem";
 import { fetchBoardPhoto, markUsed, sendToBoard, toForm, type BoardPost } from "../lib/boardLink";
 import {
   ensurePersistentStorage,
@@ -721,6 +722,11 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
               rows={4}
               style={{ ...inputStyle }}
             />
+            <SecondProblem onPick={line => {
+              setDesc(d => (d.trim() ? d.replace(/\s+$/, "") + "\n" : "") + line);
+              const box = formRef.current?.querySelector("textarea");   // straight on to typing, at the end
+              setTimeout(() => { box?.focus(); box?.setSelectionRange(box.value.length, box.value.length); }, 0);
+            }} />
           </div>
 
           {/* Photos */}
