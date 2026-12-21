@@ -34,9 +34,9 @@ const M = "'JetBrains Mono', 'Courier New', monospace";
 // hub-backup mirror. Its address comes from this device's storage, never from
 // this public code (lib/hubAddress.ts, 2026-12-01).
 
-type Building = "AB" | "EF" | "GH";
+type Building = "AB" | "EF" | "GH" | "Queens";   // Queens: no room list, the room goes in the notes (2026-12-20)
 
-const ROOMS: Record<Building, string[]> = {
+const ROOMS: Record<Exclude<Building, "Queens">, string[]> = {
   AB: ["AB1","AB2","AB3","AB4","AB5","AB6","AB7","AB8","AB-V"],
   EF: ["EF1","EF2","EF3","EF4","EF5","EF6","EF7","EF8","EF-V1","EF-V2","EF-MOM","EF-CLN"],
   GH: ["GH1","GH2","GH3","GH4","GH5","GH6","GH7","GH8","GH-V1","GH-V2","GH-MOM","GH-CLN"],
@@ -663,7 +663,7 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
           {/* Building */}
           <div style={{ marginBottom: "14px" }}>
             <label style={labelStyle}>BUILDING</label>
-            <div style={{ display: "flex", gap: "6px" }}>
+            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               {(["AB", "EF", "GH"] as Building[]).map(b => (
                 <button
                   key={b}
@@ -675,11 +675,15 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
                 onClick={() => { setBuilding(""); setRoom(""); }}
                 style={{ background: building === "" ? "#1e293b" : "transparent", color: "#64748b", border: "1px solid #1e293b", borderRadius: "4px", padding: "7px 12px", fontFamily: M, fontSize: "10px", cursor: "pointer" }}
               >GENERAL</button>
+              <button
+                onClick={() => { setBuilding(building === "Queens" ? "" : "Queens"); setRoom(""); }}
+                style={{ background: building === "Queens" ? "#7dd3fc" : "transparent", color: building === "Queens" ? "#0a0a0a" : "#7dd3fc", border: `1px solid ${building === "Queens" ? "#7dd3fc" : "#1e293b"}`, borderRadius: "4px", padding: "7px 12px", fontFamily: M, fontSize: "11px", fontWeight: "bold", cursor: "pointer" }}
+              >QUEENS</button>
             </div>
           </div>
 
           {/* Room */}
-          {building && (
+          {building && building !== "Queens" && (
             <div style={{ marginBottom: "14px" }}>
               <label style={labelStyle}>ROOM</label>
               <select value={room} onChange={e => setRoom(e.target.value)} style={selectStyle}>

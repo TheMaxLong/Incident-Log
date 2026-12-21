@@ -15,7 +15,7 @@ export interface Incident {
   sessionId: string;
   date: string;         // MM/DD/YYYY display
   time: string;         // HH:MM
-  building: string;     // "AB" | "EF" | "GH" | "" (general)
+  building: string;     // "AB" | "EF" | "GH" | "Queens" | "" (general)
   room: string;
   category: string;     // preset or free-text when "Other"
   description: string;
