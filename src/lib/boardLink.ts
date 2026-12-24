@@ -25,7 +25,7 @@ export interface BoardPost {
 }
 
 export interface BoardForm {
-  date: string; time: string; building: "AB" | "EF" | "GH" | ""; room: string;
+  date: string; time: string; building: "AB" | "EF" | "GH" | "Queens" | ""; room: string;
   category: string; otherText: string; desc: string;
 }
 
@@ -61,11 +61,12 @@ export function toForm(p: BoardPost): BoardForm {
   const here = p.room === "AB Veg" ? "AB-V" : p.room.replace(/^(EF|GH) Veg ([12])$/, "$1-V$2").replace(/^(EF|GH) Clone$/, "$1-CLN");
   const m = /^(AB|EF|GH)(\d|-V[12]?|-CLN)$/.exec(here);
   const [name, category] = WHAT[p.what] ?? WHAT.other;
-  const place = m ? "" : [p.campus === "Queens" ? "Queens" : "", p.room].filter(Boolean).join(" ");
+  const queens = !m && p.campus === "Queens";   // a Queens post fills the QUEENS button and its room
+  const place = m || queens ? "" : p.room;
   return {
     date: `${two(d.getMonth() + 1)}/${two(d.getDate())}/${d.getFullYear()}`,
     time: `${two(d.getHours())}:${two(d.getMinutes())}`,
-    building: (m?.[1] ?? "") as BoardForm["building"], room: m ? here : "",
+    building: (m?.[1] ?? (queens ? "Queens" : "")) as BoardForm["building"], room: m ? here : queens ? p.room : "",
     category, otherText: category === "Other" ? "From the Board" : "",
     desc: `${place ? place + ": " : ""}${p.text || name}${(p.also ?? []).map(a => `\n+ ${(WHAT[a.what] ?? WHAT.other)[0]}${a.text ? ": " + a.text : ""}`).join("")}\n(Posted on the Board by ${p.by})`,
   };
