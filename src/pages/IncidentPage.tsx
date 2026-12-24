@@ -34,7 +34,7 @@ const M = "'JetBrains Mono', 'Courier New', monospace";
 // hub-backup mirror. Its address comes from this device's storage, never from
 // this public code (lib/hubAddress.ts, 2026-12-01).
 
-type Building = "AB" | "EF" | "GH" | "Queens";   // Queens: no room list, the room goes in the notes (2026-12-20)
+type Building = "AB" | "EF" | "GH" | "Queens";   // Queens: no room list yet, so its room is typed (2026-12-24)
 
 const ROOMS: Record<Exclude<Building, "Queens">, string[]> = {
   AB: ["AB1","AB2","AB3","AB4","AB5","AB6","AB7","AB8","AB-V"],
@@ -683,13 +683,17 @@ export default function IncidentPage({ session, initialDraft, onBack }: Props) {
           </div>
 
           {/* Room */}
-          {building && building !== "Queens" && (
+          {building && (
             <div style={{ marginBottom: "14px" }}>
               <label style={labelStyle}>ROOM</label>
-              <select value={room} onChange={e => setRoom(e.target.value)} style={selectStyle}>
-                <option value="">— select room</option>
-                {ROOMS[building].map(r => <option key={r} value={r}>{r}</option>)}
-              </select>
+              {building === "Queens" ? (
+                <input value={room} onChange={e => setRoom(e.target.value)} placeholder="Type the room" style={inputStyle} />
+              ) : (
+                <select value={room} onChange={e => setRoom(e.target.value)} style={selectStyle}>
+                  <option value="">— select room</option>
+                  {ROOMS[building].map(r => <option key={r} value={r}>{r}</option>)}
+                </select>
+              )}
             </div>
           )}
 
